@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThroughVPN | Оформить подписку</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #050505; color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: #111; padding: 30px; border-radius: 24px; border: 1px solid #222; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+        h1 { color: #00ff88; font-size: 28px; margin-bottom: 5px; letter-spacing: -1px; }
+        .subtitle { color: #666; font-size: 14px; margin-bottom: 25px; }
+        label { display: block; text-align: left; margin-bottom: 8px; font-size: 13px; color: #888; padding-left: 5px; }
+        input, select, button { width: 100%; padding: 14px; margin-bottom: 15px; border-radius: 12px; border: 1px solid #222; background: #1a1a1a; color: white; box-sizing: border-box; font-size: 16px; outline: none; }
+        input:focus { border-color: #00ff88; }
+        button { background: #00ff88; color: black; font-weight: bold; border: none; cursor: pointer; transition: 0.2s; margin-top: 10px; font-size: 18px; }
+        button:hover { background: #00e67a; transform: scale(1.02); }
+        .payment-card { background: #000; padding: 20px; border-radius: 15px; border: 1px dashed #333; margin-bottom: 20px; }
+        .price { font-size: 32px; color: #00ff88; font-weight: bold; margin: 10px 0; }
+        .footer-note { font-size: 11px; color: #444; margin-top: 15px; line-height: 1.4; }
+
+        /* Стиль экрана успеха */
+        #successMessage { display: none; padding: 40px 0; animation: fadeIn 0.5s ease; }
+        .check-icon { font-size: 60px; color: #00ff88; margin-bottom: 20px; }
+        .wait-text { font-size: 18px; color: #fff; margin-bottom: 10px; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="mainForm">
+        <h1>ThroughVPN</h1>
+        <div class="subtitle">Нидерланды 🇳🇱 • 1 Гбит/с</div>
+
+        <form action="https://formspree.io/f/xvzvyepd" method="POST" id="vpnForm">
+            <label>Выберите тариф:</label>
+            <select name="Тариф" id="tariff" onchange="updatePrice()">
+                <option value="30 дней" data-p="60₽">30 дней — 60₽</option>
+                <option value="60 дней" data-p="100₽">60 дней — 100₽</option>
+                <option value="90 дней" data-p="150₽">90 дней — 150₽</option>
+            </select>
+
+            <div class="price" id="priceDisplay">60₽</div>
+
+            <label>Куда отправить ключ (Email или Telegram):</label>
+            <input type="text" name="Контакт_клиента" placeholder="@username или mail@example.com" required>
+
+            <div class="payment-card">
+                <span style="font-size: 12px; color: #666;">Перевод по номеру (СБП):</span><br>
+                <strong style="font-size: 20px; color: #fff; display: block; margin: 5px 0;">89024730034</strong>
+                <span style="font-size: 12px; color: #666;">Т-Банк / Сбербанк</span>
+            </div>
+
+            <input type="hidden" name="_subject" value="Новый заказ ThroughVPN!">
+            <button type="submit" id="submitBtn">Я ОПЛАТИЛ(А)</button>
+        </form>
+        
+        <div class="footer-note">
+            После подтверждения оплаты ключ и инструкция придут на указанный вами контакт в течение 15-30 минут.
+        </div>
+    </div>
+
+    <div id="successMessage">
+        <div class="check-icon">🚀</div>
+        <div class="wait-text">Заявка отправлена!</div>
+        <p style="color: #888; font-size: 14px;">Мы уже проверяем оплату.<br>Ключ придет на ваш контакт в ближайшее время.</p>
+        <button onclick="location.reload()" style="background: transparent; color: #444; font-size: 12px; border: 1px solid #222;">Сделать новый заказ</button>
+    </div>
+</div>
+
+<script>
+    // Обновление цены при выборе тарифа
+    function updatePrice() {
+        var s = document.getElementById('tariff');
+        var p = s.options[s.selectedIndex].getAttribute('data-p');
+        document.getElementById('priceDisplay').innerText = p;
+    }
+
+    // Логика переключения экранов
+    const form = document.getElementById('vpnForm');
+    form.onsubmit = async (e) => {
+        e.preventDefault(); // Останавливаем обычную перезагрузку
+        const btn = document.getElementById('submitBtn');
+        btn.innerText = "Отправка...";
+        btn.disabled = true;
+
+        const formData = new FormData(form);
+        
+        // Отправляем данные на Formspree в фоновом режиме
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.ok) {
+            // Если всё ушло — показываем красивую заставку
+            document.getElementById('mainForm').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+        } else {
+            alert("Ошибка при отправке. Попробуйте еще раз.");
+            btn.innerText = "Я ОПЛАТИЛ(А)";
+            btn.disabled = false;
+        }
+    };
+</script>
+
+</body>
+</html>
